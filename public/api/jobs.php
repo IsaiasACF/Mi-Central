@@ -15,6 +15,18 @@ $allowedJobs = [
     'process-notification-activity',
     'process-discount-collectors',
 ];
+// Vercel Hobby solo ejecuta cada cron una vez al dia, asi que el cron de
+// produccion llama a este grupo: corre en orden los workers ligeros que
+// trabajan por dia. Los collectors de descuentos quedan fuera porque
+// consultan sitios externos; se pueden ejecutar a mano con su propio job.
+$jobGroups = [
+    'daily' => [
+        'process-reminders',
+        'process-recurring-expenses',
+        'process-expense-notifications',
+        'process-notification-activity',
+    ],
+];
 
 $authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 $token = '';
@@ -41,18 +53,20 @@ if (!$isAuthorizedForCron && !$isAuthorizedForManual) {
     exit(1);
 }
 
-if (!is_string($job) || !in_array($job, $allowedJobs, true)) {
+if (!is_string($job) || (!in_array($job, $allowedJobs, true) && !array_key_exists($job, $jobGroups))) {
     http_response_code(400);
-    echo json_encode(['ok' => false, 'error' => 'Unknown job.', 'allowed_jobs' => $allowedJobs], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'error' => 'Unknown job.', 'allowed_jobs' => array_merge($allowedJobs, array_keys($jobGroups))], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     exit(1);
 }
 
-$scriptPath = $basePath . '/workers/' . $job . '.php';
+$steps = $jobGroups[$job] ?? [$job];
 
-if (!is_file($scriptPath)) {
-    http_response_code(404);
-    echo json_encode(['ok' => false, 'error' => 'Job script not found.', 'job' => $job], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    exit(1);
+foreach ($steps as $step) {
+    if (!is_file($basePath . '/workers/' . $step . '.php')) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'error' => 'Job script not found.', 'job' => $step], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        exit(1);
+    }
 }
 
 $phpBinary = (string) PHP_BINARY;
@@ -67,17 +81,37 @@ if (!is_file($phpBinary) || !is_executable($phpBinary)) {
     exit(1);
 }
 
-$command = escapeshellarg($phpBinary) . ' ' . escapeshellarg($scriptPath) . ' 2>&1';
-$output = [];
+$results = [];
 $code = 0;
-exec($command, $output, $code);
 
-$body = [
-    'ok' => $code === 0,
-    'job' => $job,
-    'exit_code' => $code,
-    'output' => trim(implode(PHP_EOL, $output)),
-];
+// Cada paso corre aunque uno anterior falle: un error en gastos no debe
+// impedir que salgan los recordatorios ni la agenda del dia.
+foreach ($steps as $step) {
+    $command = escapeshellarg($phpBinary) . ' ' . escapeshellarg($basePath . '/workers/' . $step . '.php') . ' 2>&1';
+    $output = [];
+    $stepCode = 0;
+    exec($command, $output, $stepCode);
+
+    $results[] = [
+        'job' => $step,
+        'ok' => $stepCode === 0,
+        'exit_code' => $stepCode,
+        'output' => trim(implode(PHP_EOL, $output)),
+    ];
+
+    if ($stepCode !== 0 && $code === 0) {
+        $code = $stepCode;
+    }
+}
+
+$body = count($results) === 1 && !array_key_exists($job, $jobGroups)
+    ? $results[0]
+    : [
+        'ok' => $code === 0,
+        'job' => $job,
+        'exit_code' => $code,
+        'steps' => $results,
+    ];
 
 http_response_code($code === 0 ? 200 : 500);
 echo json_encode($body, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

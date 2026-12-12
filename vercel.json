@@ -23,8 +23,8 @@
   ],
   "crons": [
     {
-      "path": "/api/jobs.php?job=process-reminders",
-      "schedule": "0 0 * * *"
+      "path": "/api/jobs.php?job=daily",
+      "schedule": "0 11 * * *"
     }
   ]
 }

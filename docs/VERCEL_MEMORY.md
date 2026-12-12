@@ -70,7 +70,7 @@ PDO limita la conexion a 5 segundos por defecto; `DB_CONNECT_TIMEOUT` acepta 1..
 
 | Proceso conservado | Frecuencia actual | Donde incurre el coste |
 | --- | --- | --- |
-| Vercel `/api/jobs?job=process-reminders` | `0 0 * * *`, una vez al dia, UTC | Una invocacion HTTP que espera el PHP CLI; su duracion y backlog pueden consumir memoria provisionada de Vercel |
+| Vercel `/api/jobs?job=daily` (recordatorios, gastos recurrentes, avisos de gastos y actividad de notificaciones, en ese orden) | `0 11 * * *`, una vez al dia, UTC (08:00 en Santiago con horario de verano, 07:00 sin el) | Una invocacion HTTP que espera los cuatro PHP CLI en secuencia; su duracion y backlog pueden consumir memoria provisionada de Vercel. Un paso que falla no detiene a los siguientes. Los collectors de descuentos no se incluyen porque consultan sitios externos |
 | Compose: recordatorios, actividad de notificaciones, metadata, exports, scheduler de descuentos | Cada minuto (1440 oportunidades por dia y proceso) | Contenedor worker y MariaDB del entorno Compose; no genera por si mismo invocaciones HTTP de Vercel |
 | Compose: gastos recurrentes | Diario 00:11, zona del worker | Worker/BD |
 | Compose: avisos de gastos | Cada hora al minuto 17 | Worker/BD |
