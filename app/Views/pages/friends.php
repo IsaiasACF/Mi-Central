@@ -307,7 +307,6 @@ unset($dayEntries);
 >
     <div class="tasks-heading">
         <div>
-            <p class="eyebrow">Fase 4</p>
             <h1 id="page-title">Horarios</h1>
             <p class="muted">Gestiona amigos y horarios academicos semanales ingresados manualmente.</p>
         </div>

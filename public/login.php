@@ -63,8 +63,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="login-page">
     <main class="login-panel">
         <h1 class="login-panel__brand">
-            <img class="login-panel__logo" src="/brand/logo%20mi-central.png" alt="Mi Central">
+            <img class="login-panel__logo" src="/brand/logo%20mi-central.png" alt="Mi Central" width="288" height="96">
+            <img class="login-panel__mark" src="/brand/icon%20mi-central.png" alt="" width="56" height="56">
+            <span class="login-panel__name" aria-hidden="true">Mi Central</span>
         </h1>
+        <p class="login-panel__intro">Ingresa para ver tus tareas, gastos y horarios.</p>
         <?php if ($error !== ''): ?>
             <p class="login-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
@@ -78,12 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input id="username" name="username" type="text" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" required autocomplete="username">
             </div>
             <div>
-                <label for="password">Contrasena</label>
+                <label for="password">Contraseña</label>
                 <input id="password" name="password" type="password" required autocomplete="current-password">
             </div>
             <button type="submit">Ingresar</button>
         </form>
-        <p class="login-secondary">No tienes cuenta? <a href="/register.php">Registrarse</a></p>
+        <p class="login-secondary">¿No tienes cuenta? <a href="/register.php">Registrarse</a></p>
     </main>
 </body>
 </html>

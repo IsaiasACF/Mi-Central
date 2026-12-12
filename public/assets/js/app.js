@@ -1,6 +1,41 @@
 (function () {
     'use strict';
 
+    // La CSP (default-src 'self') bloquea los atributos style="" del HTML.
+    // Las vistas los usan para anchos de barras y colores elegidos por el usuario;
+    // se aplican aqui via CSSOM, que la CSP permite, con una lista cerrada de propiedades.
+    var allowedProperties = ['width', 'left', 'flex-basis'];
+    var safeValue = /^[#0-9a-zA-Z.%\s(),-]+$/;
+
+    Array.prototype.slice.call(document.querySelectorAll('[style]')).forEach(function (element) {
+        if (element.style.length > 0) {
+            return;
+        }
+
+        String(element.getAttribute('style') || '').split(';').forEach(function (declaration) {
+            var separator = declaration.indexOf(':');
+
+            if (separator < 1) {
+                return;
+            }
+
+            var property = declaration.slice(0, separator).trim().toLowerCase();
+            var value = declaration.slice(separator + 1).trim();
+
+            if (value === '' || !safeValue.test(value) || /url\s*\(/i.test(value)) {
+                return;
+            }
+
+            if (property.indexOf('--') === 0 || allowedProperties.indexOf(property) !== -1) {
+                element.style.setProperty(property, value);
+            }
+        });
+    });
+}());
+
+(function () {
+    'use strict';
+
     var toggle = document.querySelector('.sidebar-toggle');
     var backdrop = document.querySelector('[data-sidebar-close]');
     var sidebar = document.getElementById('app-sidebar');

@@ -364,7 +364,6 @@ $adjustmentPeriodLabel = static function (?string $periodMonth): string {
 >
     <section class="page-heading expenses-heading">
         <div>
-            <p class="eyebrow">Fase 10</p>
             <h1 id="page-title">Gastos</h1>
             <p class="muted">Registra tus gastos mensuales y configura los elementos que usas habitualmente.</p>
         </div>
@@ -486,6 +485,7 @@ $adjustmentPeriodLabel = static function (?string $periodMonth): string {
                                             <span><?= View::escape($row['name'] ?? 'Sin categoria') ?></span>
                                             <strong><?= View::escape($clp($row['known_amount_clp'] ?? 0)) ?></strong>
                                         </div>
+                                        <progress class="expense-breakdown-meter" max="100" value="<?= $percentage ?>" aria-hidden="true"></progress>
                                         <p><?= View::escape((string) $percentage) ?>% · <?= View::escape((string) ($row['expense_count'] ?? 0)) ?> gasto<?= (int) ($row['expense_count'] ?? 0) === 1 ? '' : 's' ?><?= (int) ($row['unknown_amount_count'] ?? 0) > 0 ? ' · ' . View::escape((string) $row['unknown_amount_count']) . ' monto pendiente' : '' ?></p>
                                     </article>
                                 <?php endforeach; ?>
@@ -508,6 +508,7 @@ $adjustmentPeriodLabel = static function (?string $periodMonth): string {
                                             <span><?= View::escape($row['name'] ?? 'Sin medio definido') ?></span>
                                             <strong><?= View::escape($clp($row['known_amount_clp'] ?? 0)) ?></strong>
                                         </div>
+                                        <progress class="expense-breakdown-meter" max="100" value="<?= $percentage ?>" aria-hidden="true"></progress>
                                         <p><?= View::escape((string) $percentage) ?>% · <?= View::escape((string) ($row['expense_count'] ?? 0)) ?> gasto<?= (int) ($row['expense_count'] ?? 0) === 1 ? '' : 's' ?><?= (int) ($row['unknown_amount_count'] ?? 0) > 0 ? ' · ' . View::escape((string) $row['unknown_amount_count']) . ' monto pendiente' : '' ?></p>
                                     </article>
                                 <?php endforeach; ?>

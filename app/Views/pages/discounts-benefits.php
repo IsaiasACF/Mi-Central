@@ -28,7 +28,6 @@ foreach ($userBenefits as $benefit) {
 >
     <section class="page-heading discounts-heading">
         <div>
-            <p class="eyebrow">Fase 7</p>
             <h1 id="page-title">Mis beneficios</h1>
             <p>Registra los bancos, tarjetas, operadores o membresias que tienes para encontrar descuentos compatibles mas adelante.</p>
         </div>

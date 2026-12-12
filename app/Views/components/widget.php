@@ -14,7 +14,7 @@ $classes = trim('dashboard-card ' . (string) $modifier);
 ?>
 <article class="<?= View::escape($classes) ?>">
     <div class="dashboard-card__header">
-        <?php if (is_string($eyebrow) && $eyebrow !== ''): ?>
+        <?php if (is_string($eyebrow) && $eyebrow !== '' && $eyebrow !== $title): ?>
             <p class="dashboard-card__eyebrow"><?= View::escape($eyebrow) ?></p>
         <?php endif; ?>
         <h2><?= View::escape($title) ?></h2>

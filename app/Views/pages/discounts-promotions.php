@@ -34,7 +34,6 @@ $weekdayLabels = is_array($promotionLabels['weekdays'] ?? null) ? $promotionLabe
 >
     <section class="page-heading discounts-heading">
         <div>
-            <p class="eyebrow">Fase 7</p>
             <h1 id="page-title">Promociones</h1>
             <p>Administra promociones manuales. Mas adelante Mi Central tambien incorporara promociones automaticamente.</p>
         </div>

@@ -10,13 +10,15 @@ $recentNotifications = is_array($notifications['recent'] ?? null) ? $notificatio
 ?>
 <header class="app-header">
     <div class="app-header__brand">
-        <button class="sidebar-toggle" type="button" aria-label="Abrir navegacion" aria-controls="app-sidebar" aria-expanded="false">
+        <button class="sidebar-toggle" type="button" aria-label="Abrir navegación" aria-controls="app-sidebar" aria-expanded="false">
             <span aria-hidden="true"></span>
             <span aria-hidden="true"></span>
             <span aria-hidden="true"></span>
         </button>
         <a class="brand-link" href="/index.php">
-            <img class="brand-link__logo" src="/brand/logo%20mi-central.png" alt="<?= View::escape($appName ?? 'Mi Central') ?>">
+            <img class="brand-link__logo" src="/brand/logo%20mi-central.png" alt="<?= View::escape($appName ?? 'Mi Central') ?>" width="90" height="30">
+            <img class="brand-link__mark" src="/brand/icon%20mi-central.png" alt="" width="30" height="30">
+            <span class="brand-link__name" aria-hidden="true"><?= View::escape($appName ?? 'Mi Central') ?></span>
         </a>
     </div>
     <div class="app-header__session">
@@ -82,10 +84,15 @@ $recentNotifications = is_array($notifications['recent'] ?? null) ? $notificatio
                 <a class="notification-popover__all" href="/index.php?section=notifications">Ver todas las notificaciones</a>
             </section>
         </div>
-        <span class="session-user">Sesion iniciada como: <?= View::escape($username ?? '') ?></span>
+        <?php $sessionName = (string) ($username ?? ''); ?>
+        <span class="session-user">
+            <span class="session-user__avatar" aria-hidden="true"><?= View::escape(mb_strtoupper(mb_substr($sessionName, 0, 1))) ?></span>
+            <span class="sr-only">Sesion iniciada como: <?= View::escape($sessionName) ?></span>
+            <span class="session-user__name" aria-hidden="true"><?= View::escape($sessionName) ?></span>
+        </span>
         <form action="/logout.php" method="post" class="logout-form">
             <?= Csrf::input() ?>
-            <button type="submit" class="button button--secondary">Cerrar sesion</button>
+            <button type="submit" class="button button--secondary">Cerrar sesión</button>
         </form>
     </div>
 </header>

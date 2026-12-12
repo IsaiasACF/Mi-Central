@@ -497,9 +497,8 @@ $renderTask = static function (array $task, bool $isSubtask = false) use ($space
 >
     <div class="page-heading tasks-heading">
         <div>
-            <p class="eyebrow">Organizacion</p>
-            <h1 id="page-title">Organizacion</h1>
-            <p class="muted">Tareas, proyectos y calendario preparados como areas separadas.</p>
+            <h1 id="page-title">Organización</h1>
+            <p class="muted">Tareas, proyectos, notas y recordatorios, con su calendario.</p>
         </div>
         <?php if ($activeTab === 'tasks' || $activeTab === 'calendar'): ?>
             <button class="button button--primary" type="button" data-task-new>+ Nueva tarea</button>
@@ -898,7 +897,7 @@ $renderTask = static function (array $task, bool $isSubtask = false) use ($space
                         <div class="task-item__main">
                             <h3><?= View::escape($note['title']) ?></h3>
                             <?php if ((string) ($note['content'] ?? '') !== ''): ?>
-                                <p><?= nl2br(View::escape($note['content']), false) ?></p>
+                                <p><?= View::escape($note['content']) ?></p>
                             <?php endif; ?>
                             <div class="task-meta">
                                 <span class="organization-space"><?= View::escape($noteSpaceLabel($note['space_id'] ?? null)) ?></span>
@@ -968,7 +967,7 @@ $renderTask = static function (array $task, bool $isSubtask = false) use ($space
                         <div class="task-item__main">
                             <h3><?= View::escape($reminder['title']) ?></h3>
                             <?php if (($reminder['description'] ?? null) !== null): ?>
-                                <p><?= nl2br(View::escape($reminder['description']), false) ?></p>
+                                <p><?= View::escape($reminder['description']) ?></p>
                             <?php endif; ?>
                             <div class="task-meta">
                                 <span><?= View::escape(substr((string) ($reminder['occurrence_at_local'] ?? $reminder['remind_at_local'] ?? ''), 0, 16)) ?></span>
@@ -1183,6 +1182,7 @@ $renderTask = static function (array $task, bool $isSubtask = false) use ($space
                                 <div>
                                     <h3><?= View::escape($project['title']) ?></h3>
                                     <p><?= (int) $project['tasks_completed'] ?> de <?= (int) $project['tasks_total'] ?> tareas completadas<?= (int) $project['tasks_total'] > 0 ? ' - ' . (int) $project['progress_percent'] . '%' : ' - 0 tareas' ?></p>
+                                    <progress class="project-progress-bar" max="100" value="<?= max(0, min(100, (int) $project['progress_percent'])) ?>" aria-hidden="true"></progress>
                                 </div>
                                 <span><?= View::escape($projectStatusLabel((string) $project['status'])) ?></span>
                             </div>
@@ -1240,6 +1240,7 @@ $renderTask = static function (array $task, bool $isSubtask = false) use ($space
                     <span class="organization-meta-token">Limite: <?= View::escape($selectedDueOnLabel) ?></span>
                 <?php endif; ?>
             </div>
+            <progress class="project-progress-bar project-progress-bar--wide" max="100" value="<?= max(0, min(100, (int) $selectedProject['progress_percent'])) ?>" aria-hidden="true"></progress>
             <p class="project-progress">
                 <?= (int) $selectedProject['tasks_completed'] ?> de <?= (int) $selectedProject['tasks_total'] ?> tareas completadas
                 <?php if ((int) $selectedProject['tasks_total'] > 0): ?>

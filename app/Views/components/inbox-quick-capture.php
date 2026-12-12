@@ -16,7 +16,9 @@ $classes = trim('dashboard-card ' . (string) ($section['modifier'] ?? ''));
     data-csrf-token="<?= View::escape(Csrf::token()) ?>"
 >
     <div class="dashboard-card__header">
-        <p class="dashboard-card__eyebrow"><?= View::escape($section['eyebrow'] ?? '') ?></p>
+        <?php if (($section['eyebrow'] ?? '') !== '' && ($section['eyebrow'] ?? '') !== ($section['title'] ?? '')): ?>
+            <p class="dashboard-card__eyebrow"><?= View::escape($section['eyebrow']) ?></p>
+        <?php endif; ?>
         <h2><?= View::escape($section['title'] ?? 'Bandeja rapida') ?></h2>
     </div>
     <p><?= View::escape($section['description'] ?? '') ?></p>

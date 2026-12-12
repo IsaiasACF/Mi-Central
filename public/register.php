@@ -76,7 +76,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="login-page">
     <main class="login-panel">
-        <h1>Registrarse</h1>
+        <a class="login-panel__home" href="/login.php" aria-label="Mi Central, volver a ingresar">
+            <img class="login-panel__logo login-panel__logo--small" src="/brand/logo%20mi-central.png" alt="" width="168" height="56">
+            <img class="login-panel__mark login-panel__mark--small" src="/brand/icon%20mi-central.png" alt="" width="40" height="40">
+        </a>
+        <h1>Crear cuenta</h1>
         <?php if ($error !== ''): ?>
             <p class="login-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
@@ -87,16 +91,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input id="username" name="username" type="text" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" required autocomplete="username">
             </div>
             <div>
-                <label for="password">Contrasena</label>
+                <label for="password">Contraseña</label>
                 <input id="password" name="password" type="password" required autocomplete="new-password">
             </div>
             <div>
-                <label for="password_confirmation">Confirmar contrasena</label>
+                <label for="password_confirmation">Confirmar contraseña</label>
                 <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password">
             </div>
             <button type="submit">Crear cuenta</button>
         </form>
-        <p class="login-secondary">Ya tienes cuenta? <a href="/login.php">Iniciar sesion</a></p>
+        <p class="login-secondary">¿Ya tienes cuenta? <a href="/login.php">Iniciar sesión</a></p>
     </main>
 </body>
 </html>
