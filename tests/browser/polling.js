@@ -81,13 +81,11 @@
         output.textContent = results.join('\n');
     }
 
-    await test('Closed bell: 0 GET / 10 min; stale visibility: 1; fresh visibility: 0', async function () {
+    await test('Closed bell: 0 GET / 10 min; visibility changes: 0', async function () {
         var f = await fixture(bell);
         assert(f.d.querySelector('[data-notification-count]').textContent === '2', 'Lost server counter');
         await f.tick(600000); assert(f.calls.length === 0, 'Background header requests');
-        await f.visible(false); await f.visible(true); assert(f.calls.length === 1, 'Stale visibility');
-        f.calls[0].resolve(notices); await flush();
-        await f.visible(false); await f.visible(true); assert(f.calls.length === 1, 'Fresh visibility requested');
+        await f.visible(false); await f.visible(true); assert(f.calls.length === 0, 'Visibility requested');
     });
     await test('Open bell: 1 GET; repeated opens while pending: 0 extra', async function () {
         var f = await fixture(bell), toggle = f.d.querySelector('[data-notification-toggle]');
@@ -95,41 +93,37 @@
         assert(f.calls.length === 1 && f.calls[0].url.endsWith('limit=5'), 'Duplicate bell request');
         f.calls[0].resolve(notices); await flush();
         assert(f.d.querySelectorAll('[data-notification-id]').length === 2, 'Bell not rendered');
+        assert(f.d.querySelector('[data-notification-count]').textContent === '2', 'Counter not updated');
     });
-    await test('Notifications: 2 GET / 10 min, one per cycle, limits and counter reused', async function () {
+    await test('Notifications page: 0 GET / 10 min visible, hidden or returning', async function () {
         var f = await fixture(bell + notificationPage);
-        await f.tick(300000); assert(f.calls.length === 1, 'Expected single cycle request');
-        assert(f.calls[0].url.includes('status=all&limit=50'), 'Lost filters/limit');
-        f.calls[0].resolve(notices); await flush();
-        assert(f.d.querySelector('[data-notification-count]').textContent === '2', 'Counter not reused');
-        assert(f.d.querySelector('[data-notification-center] [data-notification-list]').children.length === 2, 'All page not shared with bell');
-        await f.tick(300000); assert(f.calls.length === 2, 'Expected second cycle');
-    });
-    await test('Hidden notifications: 0 GET; return stale: 1; expired session stops all triggers', async function () {
-        var f = await fixture(bell + notificationPage);
-        await f.visible(false); await f.tick(600000); assert(f.calls.length === 0, 'Hidden polling');
-        await f.visible(true); assert(f.calls.length === 1, 'Return refresh');
-        f.calls[0].resolve(null, 401); await flush();
-        await f.tick(600000); await f.visible(false); await f.visible(true);
+        await f.tick(600000); assert(f.calls.length === 0, 'Visible page polling');
+        await f.visible(false); await f.tick(600000); await f.visible(true);
+        assert(f.calls.length === 0, 'Hidden/return polling');
         f.d.querySelector('[data-notification-toggle]').click(); await flush();
+        assert(f.calls.length === 1 && f.calls[0].url.endsWith('limit=5'), 'Bell on page');
+    });
+    await test('Expired session: no more requests after 401', async function () {
+        var f = await fixture(bell + notificationPage), toggle = f.d.querySelector('[data-notification-toggle]');
+        toggle.click(); await flush();
+        f.calls[0].resolve(null, 401); await flush();
+        toggle.click(); toggle.click(); await flush();
+        await f.tick(600000); await f.visible(false); await f.visible(true);
         assert(f.calls.length === 1, 'Continued after 401');
     });
-    await test('Bell opening during unfiltered page cycle shares the pending request', async function () {
-        var f = await fixture(bell + notificationPage);
-        await f.tick(300000); f.d.querySelector('[data-notification-toggle]').click(); await flush();
-        f.calls[0].resolve(notices); await flush();
-        assert(f.calls.length === 1, 'Bell duplicated unfiltered page request');
-    });
-    await test('Network failure: no immediate retry storm; next visible-page cycle recovers', async function () {
-        var f = await fixture(bell + notificationPage);
-        await f.tick(300000); f.calls[0].reject(new Error('Offline')); await flush();
-        await f.tick(299999); assert(f.calls.length === 1, 'Fast retries');
-        await f.tick(1); f.calls[1].resolve(notices); await flush();
-        assert(f.d.querySelector('[data-notification-page-count]').textContent === '2', 'Did not recover');
+    await test('Network failure: no automatic retry; reopening the bell recovers', async function () {
+        var f = await fixture(bell), toggle = f.d.querySelector('[data-notification-toggle]');
+        toggle.click(); await flush();
+        f.calls[0].reject(new Error('Offline')); await flush();
+        await f.tick(600000); assert(f.calls.length === 1, 'Automatic retry');
+        toggle.click(); toggle.click(); await flush();
+        assert(f.calls.length === 2, 'Manual reopen did not retry');
+        f.calls[1].resolve(notices); await flush();
+        assert(f.d.querySelectorAll('[data-notification-id]').length === 2, 'Did not recover');
     });
     await test('Read/read-all: immediate UI + API counter, no follow-up GET; old GET cannot undo read', async function () {
         var f = await fixture(bell + notificationPage);
-        await f.tick(300000); // Keep stale GET pending across a successful POST.
+        f.d.querySelector('[data-notification-toggle]').click(); await flush(); // Keep bell GET pending across a POST.
         f.d.querySelector('[data-notification-page] [data-notification-action="read"]').click(); await flush();
         assert(f.calls.length === 2 && f.calls[1].options.method === 'POST', 'Missing POST');
         assert(f.calls[1].options.headers['X-CSRF-Token'] === 'test', 'Lost CSRF');
@@ -143,18 +137,12 @@
         assert(f.d.querySelector('[data-notification-count]').hidden, 'Read-all count');
         assert(f.calls.length === 3, 'Extra GET after read-all');
     });
-    await test('Changed filter: previous response ignored; unread filter removes read item', async function () {
+    await test('Unread filter removes read item', async function () {
         var f = await fixture(bell + notificationPage);
-        var params = '?section=notifications&status=unread';
         // The fixture runs on HTTP, so history preserves real URLSearchParams behavior.
-        f.w.history.replaceState(null, '', params);
-        await f.tick(300000); assert(f.calls[0].url.includes('status=unread&limit=50'), 'Unread limit');
-        f.w.history.replaceState(null, '', '?section=notifications&status=read');
-        f.calls[0].resolve(notices); await flush();
-        assert(f.d.querySelector('[data-notification-page-count]').textContent === '1', 'Old filter rendered');
-        f.w.history.replaceState(null, '', params);
+        f.w.history.replaceState(null, '', '?section=notifications&status=unread');
         f.d.querySelector('[data-notification-page] [data-notification-action="read"]').click(); await flush();
-        f.calls[1].resolve({unread_count: 1}); await flush();
+        f.calls[0].resolve({unread_count: 1}); await flush();
         assert(f.d.querySelector('[data-notification-page-count]').textContent === '0', 'Read item remained in unread filter');
     });
 

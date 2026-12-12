@@ -3418,8 +3418,9 @@
     var pending = null;
     var mutationPending = false;
     var revision = 0;
-    var lastRefresh = new Map();
-    containers.forEach(function (container) { lastRefresh.set(container, Date.now()); });
+    // Sin actualizacion automatica: los datos llegan con el HTML de cada pagina
+    // y solo se consultan de nuevo al abrir la campana. Asi una pestana abierta
+    // no mantiene despierto el contenedor de Vercel.
 
     function showError(container, error) {
         var message = container.querySelector('[data-notification-error]');
@@ -3566,9 +3567,8 @@
         }
     }
 
-    function refresh(container, staleOnly) {
+    function refresh(container) {
         if (MiCentralPolling.expired() || mutationPending || document.hidden) { return Promise.resolve(); }
-        if (staleOnly && Date.now() - lastRefresh.get(container) < 60000) { return Promise.resolve(); }
         var query = container.hasAttribute('data-notification-page')
             ? 'status=' + encodeURIComponent(currentStatus()) + '&limit=50'
             : 'limit=5';
@@ -3578,7 +3578,7 @@
                 return pending.promise;
             }
             // A different filter/popover waits; it never races the current request.
-            return pending.promise.then(function () { return refresh(container, staleOnly); });
+            return pending.promise.then(function () { return refresh(container); });
         }
         var version = revision;
         var request = {container: container, query: query};
@@ -3589,11 +3589,9 @@
             var items = Array.isArray(data.items) ? data.items : [];
             updateCounters(Number(data.unread_count || 0));
             renderList(container, items);
-            lastRefresh.set(container, Date.now());
             // Only an unfiltered page contains the same first five items as the bell.
             if (container === page && currentStatus() === 'all' && center) {
                 renderList(center, items.slice(0, 5));
-                lastRefresh.set(center, Date.now());
             }
             var message = container.querySelector('[data-notification-error]');
             if (message) { message.textContent = ''; }
@@ -3628,7 +3626,6 @@
             var remaining = container.querySelectorAll('[data-notification-id]').length;
             if (count) { count.textContent = String(remaining); }
             if (remaining === 0) { renderList(container, []); }
-            lastRefresh.set(container, 0);
         });
     }
 
@@ -3644,7 +3641,7 @@
                 panel.hidden = !open;
 
                 if (open) {
-                    refresh(container, false);
+                    refresh(container);
                 }
             });
         }
@@ -3712,18 +3709,6 @@
         });
     });
 
-    if (page) {
-        window.setInterval(function () {
-            if (document.hidden === false) { refresh(page, true); }
-        }, 300000);
-    }
-
-    document.addEventListener('visibilitychange', function () {
-        if (document.hidden === false) {
-            if (page) { refresh(page, true); }
-            else if (center) { refresh(center, true); }
-        }
-    });
 }());
 
 (function () {

@@ -1,5 +1,7 @@
 # Consultas y memoria provisionada en Vercel
 
+> **Actualizacion 2026-12-12:** se elimino la actualizacion automatica de Notificaciones (el ciclo de 5 minutos y la consulta al volver a la pestana). Los datos llegan con el HTML de cada pagina y solo se consultan de nuevo al abrir la campana o al recargar. La pausa de noviembre se debio a Fluid Provisioned Memory (~1.700 GB-h en sep-nov frente a 360 GB-h por 30 dias en Hobby, instancias de 2 GB). Las filas de Notificaciones de la tabla siguiente describen el estado anterior; la suite de `tests/browser/polling.html` refleja el comportamiento nuevo.
+
 Revision: 2026-11-14. El aviso de 263% de 360 GB-h corresponde al equipo completo; no atribuye por si solo ese consumo a Mi Central. No se calculan ahorros en GB-h sin datos de produccion.
 
 ## Base de comparacion
